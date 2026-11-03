@@ -54,7 +54,17 @@ class Turshija
                 continue;
             }
 
-            $wanted = array_filter(array_map('trim', explode(',', $data->getProp('photos') ?? '')));
+            $wanted = [];
+            $notInPost = [];
+
+            foreach (array_filter(array_map('trim', explode(',', $data->getProp('photos') ?? ''))) as $entry) {
+                $name = preg_replace('/\s*\(-post\)$/i', '', $entry);
+                $wanted[] = $name;
+
+                if ($name !== $entry) {
+                    $notInPost[] = $name;
+                }
+            }
 
             foreach (array_diff($wanted, $photos) as $missing) {
                 fwrite(STDERR, "$p: photo $missing not found in photos directory.\n");
@@ -71,7 +81,7 @@ class Turshija
             $post = Template::render('post.php', [
                 'post' => $data->getHtml(),
                 'title' => $data->getProp('title'),
-                'photos' => array_map([$this, 'photoUrl'], $data->getPhotos()),
+                'photos' => array_map([$this, 'photoUrl'], array_values(array_diff($data->getPhotos(), $notInPost))),
             ]);
 
             $final = Template::render('index.php', [
