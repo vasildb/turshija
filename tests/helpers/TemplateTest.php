@@ -37,7 +37,7 @@ final class TemplateTest extends TestCase
         $this->assertStringNotContainsString('class="photos"', $html);
 
         $html = Template::render('homepage.php', ['posts' => [], 'photos' => ['a b.jpg']]);
-        $this->assertStringContainsString('<a href="/assets/photos/a%20b.jpg" target="_blank" rel="noopener"><img src="/assets/photos/thumbs/a%20b.jpg"', $html);
+        $this->assertStringContainsString('<a href="/assets/photos/a%20b.jpg" target="_blank" rel="noopener" aria-label="Open photo in a new tab"><img src="/assets/photos/thumbs/a%20b.jpg"', $html);
     }
 
     public function testPostPhotos(): void
@@ -46,13 +46,35 @@ final class TemplateTest extends TestCase
         $this->assertStringNotContainsString('class="photos"', $html);
 
         $html = Template::render('post.php', ['post' => '', 'title' => 'T', 'photos' => ['/assets/photos/IMG_1.jpeg']]);
-        $this->assertStringContainsString('<a href="/assets/photos/IMG_1.jpeg" target="_blank" rel="noopener"><img src="/assets/photos/IMG_1.jpeg"', $html);
+        $this->assertStringContainsString('<a href="/assets/photos/IMG_1.jpeg" target="_blank" rel="noopener" aria-label="Open photo in a new tab"><img src="/assets/photos/IMG_1.jpeg"', $html);
 
         $post = new PageData(['title' => 'T', 'date' => '2026-01-01'], '', '/posts/hike.md');
         $post->setPhotos(['IMG 2.jpeg']);
         $html = Template::render('homepage.php', ['posts' => [$post], 'photos' => []]);
-        $this->assertStringContainsString('<a class="post-photos" href="/hike">', $html);
+        $this->assertStringContainsString('<a class="post-photos" href="/hike" aria-label="Photos from T">', $html);
         $this->assertStringContainsString('<img src="/assets/photos/thumbs/IMG%202.jpeg"', $html);
+    }
+
+    public function testPhotoSizes(): void
+    {
+        $sizes = ['/assets/photos/thumbs/a.jpg' => [267, 200], '/assets/photos/a.jpg' => [1000, 750]];
+
+        $html = Template::render('homepage.php', ['posts' => [], 'photos' => ['a.jpg', 'b.jpg'], 'sizes' => $sizes]);
+        $this->assertStringContainsString('<img src="/assets/photos/thumbs/a.jpg" width="267" height="200" alt=""', $html);
+        $this->assertStringContainsString('<img src="/assets/photos/thumbs/b.jpg" alt=""', $html);
+
+        $html = Template::render('post.php', ['post' => '', 'title' => 'T', 'photos' => ['/assets/photos/a.jpg'], 'sizes' => $sizes]);
+        $this->assertStringContainsString('<img src="/assets/photos/a.jpg" width="1000" height="750" alt=""', $html);
+    }
+
+    public function testOnlyLaterHomepagePhotosAreLazy(): void
+    {
+        $photos = array_map(fn($i) => "p$i.jpg", range(1, 10));
+        $html = Template::render('homepage.php', ['posts' => [], 'photos' => $photos]);
+
+        $this->assertStringContainsString('thumbs/p8.jpg" alt="" />', $html);
+        $this->assertStringContainsString('thumbs/p9.jpg" alt="" loading="lazy" />', $html);
+        $this->assertSame(2, substr_count($html, 'loading="lazy"'));
     }
 
     public function testTitleIsEscaped(): void

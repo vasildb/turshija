@@ -75,8 +75,9 @@ a {
 
 .photos img {
 	width: auto;
+	height: 100px;
 	max-width: 100%;
-	max-height: 100px;
+	object-fit: cover;
 	display: block;
 }
 
@@ -87,7 +88,7 @@ a {
 
 .blog-post .photos img {
 	width: 100%;
-	max-height: none;
+	height: auto;
 }
 
 .homepage .post-photos {
@@ -99,8 +100,9 @@ a {
 
 .homepage .post-photos img {
 	width: auto;
+	height: 50px;
 	max-width: 100%;
-	max-height: 50px;
+	object-fit: cover;
 	display: block;
 }
 

@@ -48,6 +48,13 @@ class Image
         };
     }
 
+    public static function dimensions(string $path): ?array
+    {
+        $info = @getimagesize($path);
+
+        return $info === false ? null : [$info[0], $info[1]];
+    }
+
     private static function orientation(string $src, int $type): int
     {
         if ($type !== IMAGETYPE_JPEG) {
