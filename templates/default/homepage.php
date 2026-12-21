@@ -1,12 +1,22 @@
+<?php
+// Photos near the top are visible on load, so they shouldn't wait for lazy loading.
+$eagerPhotos = 8;
+$sizes = $sizes ?? [];
+$imgSize = function (string $src) use ($sizes) {
+    $size = $sizes[$src] ?? null;
+    return $size ? ' width="' . (int) $size[0] . '" height="' . (int) $size[1] . '"' : '';
+};
+?>
 <div class="homepage">
     <ul>
         <?php foreach ($posts as $p) { ?>
             <li>
                 <a href="<?= htmlspecialchars($p->getUrl()) ?>"><small>[<?= htmlspecialchars($p->getDisplayDate()) ?>]</small><?= htmlspecialchars($p->getProp('title') ?? '') ?></a>
                 <?php if ($p->getPhotos()) { ?>
-                    <a class="post-photos" href="<?= htmlspecialchars($p->getUrl()) ?>">
+                    <a class="post-photos" href="<?= htmlspecialchars($p->getUrl()) ?>" aria-label="<?= htmlspecialchars('Photos from ' . ($p->getProp('title') ?? '')) ?>">
                         <?php foreach ($p->getPhotos() as $name) { ?>
-                            <img src="<?= htmlspecialchars('/assets/photos/thumbs/' . rawurlencode($name)) ?>" alt="" loading="lazy" />
+                            <?php $thumb = '/assets/photos/thumbs/' . rawurlencode($name); ?>
+                            <img src="<?= htmlspecialchars($thumb) ?>"<?= $imgSize($thumb) ?> alt="" />
                         <?php } ?>
                     </a>
                 <?php } ?>
@@ -15,8 +25,9 @@
     </ul>
     <?php if (!empty($photos)) { ?>
         <div class="photos">
-            <?php foreach ($photos as $name) { ?>
-                <a href="<?= htmlspecialchars('/assets/photos/' . rawurlencode($name)) ?>" target="_blank" rel="noopener"><img src="<?= htmlspecialchars('/assets/photos/thumbs/' . rawurlencode($name)) ?>" alt="" loading="lazy" /></a>
+            <?php foreach ($photos as $i => $name) { ?>
+                <?php $thumb = '/assets/photos/thumbs/' . rawurlencode($name); ?>
+                <a href="<?= htmlspecialchars('/assets/photos/' . rawurlencode($name)) ?>" target="_blank" rel="noopener" aria-label="Open photo in a new tab"><img src="<?= htmlspecialchars($thumb) ?>"<?= $imgSize($thumb) ?> alt=""<?= $i < $eagerPhotos ? '' : ' loading="lazy"' ?> /></a>
             <?php } ?>
         </div>
     <?php } ?>

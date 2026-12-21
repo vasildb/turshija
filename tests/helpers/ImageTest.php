@@ -80,6 +80,15 @@ final class ImageTest extends TestCase
         $this->assertLessThan(50, (imagecolorat($out, 500, 1900) >> 16) & 0xFF);
     }
 
+    public function testDimensions(): void
+    {
+        imagejpeg(imagecreatetruecolor(300, 150), $this->dir . '/a.jpg');
+        file_put_contents($this->dir . '/not-an-image.jpg', 'x');
+
+        $this->assertSame([300, 150], Image::dimensions($this->dir . '/a.jpg'));
+        $this->assertNull(Image::dimensions($this->dir . '/not-an-image.jpg'));
+    }
+
     private function withOrientation(string $jpeg, int $orientation): string
     {
         $tiff = "MM\x00\x2A\x00\x00\x00\x08" . "\x00\x01" . "\x01\x12\x00\x03\x00\x00\x00\x01" . pack('n', $orientation) . "\x00\x00" . "\x00\x00\x00\x00";
