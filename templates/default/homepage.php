@@ -1,4 +1,6 @@
 <?php
+use Vasil\Turshija\Helpers\Photo;
+
 // Photos near the top are visible on load, so they shouldn't wait for lazy loading.
 $eagerPhotos = 8;
 $sizes = $sizes ?? [];
@@ -16,7 +18,7 @@ $imgSize = function (string $src) use ($sizes) {
                     <a class="post-photos" href="<?= htmlspecialchars($p->getUrl()) ?>" aria-label="<?= htmlspecialchars('Photos from ' . ($p->getProp('title') ?? '')) ?>">
                         <?php foreach ($p->getPhotos() as $name) { ?>
                             <?php $thumb = '/assets/photos/thumbs/' . rawurlencode($name); ?>
-                            <img src="<?= htmlspecialchars($thumb) ?>"<?= $imgSize($thumb) ?> alt="" />
+                            <img src="<?= htmlspecialchars($thumb) ?>"<?= $imgSize($thumb) ?> alt="<?= htmlspecialchars(Photo::alt($name)) ?>" />
                         <?php } ?>
                     </a>
                 <?php } ?>
@@ -27,7 +29,8 @@ $imgSize = function (string $src) use ($sizes) {
         <div class="photos">
             <?php foreach ($photos as $i => $name) { ?>
                 <?php $thumb = '/assets/photos/thumbs/' . rawurlencode($name); ?>
-                <a href="<?= htmlspecialchars('/assets/photos/' . rawurlencode($name)) ?>" target="_blank" rel="noopener" aria-label="Open photo in a new tab"><img src="<?= htmlspecialchars($thumb) ?>"<?= $imgSize($thumb) ?> alt=""<?= $i < $eagerPhotos ? '' : ' loading="lazy"' ?> /></a>
+                <?php $alt = Photo::alt($name); ?>
+                <a href="<?= htmlspecialchars('/assets/photos/' . rawurlencode($name)) ?>" target="_blank" rel="noopener"<?= $alt === '' ? ' aria-label="Open photo in a new tab"' : '' ?>><img src="<?= htmlspecialchars($thumb) ?>"<?= $imgSize($thumb) ?> alt="<?= htmlspecialchars($alt) ?>"<?= $i < $eagerPhotos ? '' : ' loading="lazy"' ?> /></a>
             <?php } ?>
         </div>
     <?php } ?>
