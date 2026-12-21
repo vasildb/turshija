@@ -5,6 +5,7 @@ namespace Vasil\Turshija;
 use Vasil\Turshija\Helpers\App;
 use Vasil\Turshija\Helpers\Image;
 use Vasil\Turshija\Helpers\Parse;
+use Vasil\Turshija\Helpers\Photo;
 use Vasil\Turshija\Helpers\Template;
 use Vasil\Turshija\Helpers\File;
 
@@ -129,9 +130,7 @@ class Turshija
             $names[] = $name;
         }
 
-        usort($names, fn($a, $b) => strnatcasecmp($b, $a));
-
-        return $names;
+        return Photo::sort($names);
     }
 
     private function photoUrl(string $name): string
