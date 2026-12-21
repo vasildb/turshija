@@ -11,6 +11,7 @@ use Vasil\Turshija\Helpers\File;
 class Turshija
 {
     private $websiteData = null;
+    private array $photoSizes = [];
 
     public function __construct($from, $to)
     {
@@ -82,6 +83,7 @@ class Turshija
                 'post' => $data->getHtml(),
                 'title' => $data->getProp('title'),
                 'photos' => array_map([$this, 'photoUrl'], array_values(array_diff($data->getPhotos(), $notInPost))),
+                'sizes' => $this->photoSizes,
             ]);
 
             $final = Template::render('index.php', [
@@ -115,6 +117,15 @@ class Turshija
             $name = basename($file);
             Image::resize($file, App::exportDir() . '/assets/photos/' . $name, 1000);
             Image::resize($file, App::exportDir() . '/assets/photos/thumbs/' . $name, PHP_INT_MAX, 200);
+
+            foreach (['/assets/photos/', '/assets/photos/thumbs/'] as $dir) {
+                $size = Image::dimensions(App::exportDir() . $dir . $name);
+
+                if ($size !== null) {
+                    $this->photoSizes[$dir . rawurlencode($name)] = $size;
+                }
+            }
+
             $names[] = $name;
         }
 
@@ -134,7 +145,7 @@ class Turshija
             'title' => $this->websiteData->getProp('title')
         ]);
         $footer = Template::render('footer.php');
-        $homepage = Template::render('homepage.php', ['posts' => $posts, 'photos' => $photos]);
+        $homepage = Template::render('homepage.php', ['posts' => $posts, 'photos' => $photos, 'sizes' => $this->photoSizes]);
 
         $final = Template::render('index.php', [
             'header' => $header,
