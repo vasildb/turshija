@@ -158,6 +158,22 @@ footer {
 	color: #555;
 }
 
+/* Underline links inside text so they don't rely on color alone */
+.blog-post p a,
+.blog-post li a,
+.footer-bottom a {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+	text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.blog-post p a:hover,
+.blog-post li a:hover,
+.footer-bottom a:hover {
+	text-decoration-color: currentColor;
+}
+
 /* CONTENT ELEMENTS */
 blockquote {
 	padding: 0 1em;
