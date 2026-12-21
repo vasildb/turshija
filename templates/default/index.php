@@ -16,7 +16,9 @@
 
 <body>
     <?= $header ?>
-    <?= $content ?>
+    <main>
+        <?= $content ?>
+    </main>
     <?= $footer ?>
 </body>
 
