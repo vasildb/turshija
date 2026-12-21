@@ -59,7 +59,7 @@ a {
 }
 
 .homepage ul li small {
-	color: grey;
+	color: #767676;
 	margin-right: 10px;
 	font-size: 14px;
 	display: inline-block;
@@ -156,6 +156,22 @@ footer {
 	text-align: right;
 	font-size: 14px;
 	color: #555;
+}
+
+/* Underline links inside text so they don't rely on color alone */
+.blog-post p a,
+.blog-post li a,
+.footer-bottom a {
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 3px;
+	text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+}
+
+.blog-post p a:hover,
+.blog-post li a:hover,
+.footer-bottom a:hover {
+	text-decoration-color: currentColor;
 }
 
 /* CONTENT ELEMENTS */

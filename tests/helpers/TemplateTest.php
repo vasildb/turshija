@@ -87,6 +87,14 @@ final class TemplateTest extends TestCase
         $this->assertStringContainsString('alt="A &quot;quoted&quot; sky"', $html);
     }
 
+    public function testContentIsInMainLandmark(): void
+    {
+        $website = new PageData([], '', '/index.md');
+        $html = Template::render('index.php', ['header' => '<nav></nav>', 'footer' => '<footer></footer>', 'content' => '<p>Body</p>', 'title' => 'T', 'website' => $website]);
+
+        $this->assertMatchesRegularExpression('#</nav>\s*<main>\s*<p>Body</p>\s*</main>\s*<footer>#', $html);
+    }
+
     public function testTitleIsEscaped(): void
     {
         $post = Template::render('post.php', ['post' => '<p></p>', 'title' => 'Say "hi" & <b>x</b>']);
